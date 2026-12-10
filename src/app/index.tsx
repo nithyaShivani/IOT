@@ -1,98 +1,162 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import React, { useState } from "react";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  StatusBar,
+  SafeAreaView,
+} from "react-native";
+
+import Header from "../components/Header";
+import MoistureCard from "../components/MoistureCard";
+import MetricCard from "../components/MetricCard";
+import PumpCard from "../components/PumpCard";
+import MoistureChart from "../components/MoistureChart";
+
+export default function Dashboard() {
+
+  // Temporary demo sensor data
+  const [moisture] = useState(45);
+  const [temperature] = useState(28);
+  const [humidity] = useState(60);
+
+  // Demo pump control
+  const [pumpOn, setPumpOn] = useState(false);
+
+  // Demo history
+  const [history] = useState([
+    30, 35, 40, 38, 50, 48, 45
+  ]);
+
+  const soilStatus =
+    moisture < 30
+      ? "Dry"
+      : moisture < 70
+      ? "Normal"
+      : "Wet";
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar
+        backgroundColor="#F4F8F4"
+        barStyle="dark-content"
+      />
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <Header connected={true} />
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>
+            Overview
+          </Text>
+          <Text style={styles.date}>
+            Live Monitoring
+          </Text>
+        </View>
+
+        <MoistureCard
+          moisture={moisture}
+          status={soilStatus}
+        />
+
+        <View style={styles.metrics}>
+          <MetricCard
+            title="Temperature"
+            value={String(temperature)}
+            unit="°C"
+            icon="thermometer"
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+          <MetricCard
+            title="Humidity"
+            value={String(humidity)}
+            unit="%"
+            icon="water-outline"
+          />
+        </View>
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>
+            Irrigation System
+          </Text>
+        </View>
+
+        <PumpCard
+          pumpOn={pumpOn}
+          onToggle={() => setPumpOn(!pumpOn)}
+        />
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>
+            Sensor Analytics
+          </Text>
+        </View>
+
+        <MoistureChart values={history} />
+
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            Smart Irrigation System
+          </Text>
+          <Text style={styles.footerSubtext}>
+            Powered by ESP32 technology
+          </Text>
+        </View>
+
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
   safeArea: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    backgroundColor: "#F4F8F4",
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  container: {
+    padding: 20,
+    paddingTop: 15,
   },
-  title: {
-    textAlign: 'center',
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 14,
+    marginTop: 8,
   },
-  code: {
-    textTransform: 'uppercase',
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: "bold",
+    color: "#163A29",
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  date: {
+    fontSize: 11,
+    color: "#16834A",
+  },
+  metrics: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 22,
+  },
+  footer: {
+    alignItems: "center",
+    paddingVertical: 25,
+  },
+  footerText: {
+    fontSize: 13,
+    fontWeight: "bold",
+    color: "#42624D",
+  },
+  footerSubtext: {
+    fontSize: 11,
+    color: "#8A998F",
+    marginTop: 5,
   },
 });
