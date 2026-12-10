@@ -1,48 +1,24 @@
+import { useIrrigation } from "../context/IrrigationContext";
 
-import { useEffect, useState } from "react";
-
-import { getESP32Data } from "../services/esp32Service";
-import { processSensorData } from "../services/sensorService";
-import { SensorData } from "../types/sensor";
-
+/**
+ * Convenience hook returning live ESP32 sensor state and controls.
+ */
 export function useSensorData() {
-  const [sensorData, setSensorData] =
-    useState<SensorData | null>(null);
-
-  const [connected, setConnected] =
-    useState(false);
-
-  useEffect(() => {
-    let active = true;
-
-    const fetchData = async () => {
-      try {
-        const data = await getESP32Data();
-        const processed = processSensorData(data);
-
-        if (active) {
-          setSensorData(processed);
-          setConnected(true);
-        }
-      } catch {
-        if (active) {
-          setConnected(false);
-        }
-      }
-    };
-
-    fetchData();
-
-    const interval = setInterval(fetchData, 1000);
-
-    return () => {
-      active = false;
-      clearInterval(interval);
-    };
-  }, []);
+  const {
+    sensorData,
+    connected,
+    isFetching,
+    lastError,
+    refreshNow,
+    togglePump,
+  } = useIrrigation();
 
   return {
     sensorData,
     connected,
+    isFetching,
+    lastError,
+    refreshNow,
+    togglePump,
   };
 }

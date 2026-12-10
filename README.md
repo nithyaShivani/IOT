@@ -1,56 +1,43 @@
-# Welcome to your Expo app 👋
+# Smart Irrigation System (Expo + ESP32)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Mobile dashboard and controller for an ESP32-based Smart Irrigation System built with Expo Router and React Native.
 
-## Get started
+## Hardware Connections (ESP32)
 
-1. Install dependencies
+| Component | ESP32 Pin | Purpose |
+| --- | --- | --- |
+| Soil Moisture Sensor | `GPIO34` | Analog soil moisture percentage |
+| DHT11 Sensor | `GPIO27` | Ambient temperature (°C) & humidity (%) |
+| Ultrasonic Sensor (HC-SR04) | `Trig: GPIO14`, `Echo: GPIO12` | Water tank level percentage |
+| Relay Module (5V) | `GPIO26` | Drives the 5V DC water pump |
+| 5V DC Power Supply | `5V` & `GND` | Powers ESP32 & relay/pump circuit |
 
-   ```bash
-   npm install
-   ```
+## ESP32 HTTP API Contract
 
-2. Start the app
+Default endpoint: `http://192.168.4.1` (configurable in the **Settings** tab).
 
-   ```bash
-   npx expo start
-   ```
+- `GET /api/sensor` -> Returns JSON:
+  ```json
+  {
+    "moisture": 68,
+    "temperature": 28,
+    "humidity": 72,
+    "waterLevel": 78,
+    "pumpStatus": true,
+    "autoMode": true
+  }
+  ```
+- `POST /api/pump` -> Accepts `{ "pumpStatus": true, "state": "on" }`
+- `POST /api/config` -> Accepts `{ "autoMode": true, "dryLimit": 30, "wetLimit": 70 }`
 
-In the output, you'll find options to open the app in a
+> **Tip:** You can enable **Simulation Mode** in the app (from the offline banner or **Settings**) to test live charts, auto-irrigation, and pump controls without connecting an ESP32.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Development Commands
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
+npx expo lint
+npx tsc --noEmit
+npx expo-doctor
 ```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.

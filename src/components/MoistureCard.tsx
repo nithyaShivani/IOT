@@ -1,31 +1,49 @@
-
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 
+import { SoilCondition } from "../types/sensor";
+import { getMoistureTheme } from "../utils/moistureCalculator";
+
 interface Props {
   moisture: number;
-  status: string;
+  status: SoilCondition;
+  dryLimit?: number;
+  wetLimit?: number;
 }
 
 export default function MoistureCard({
   moisture,
-  status
+  status,
+  dryLimit = 30,
+  wetLimit = 70,
 }: Props) {
+  const clamped = Math.max(0, Math.min(100, Math.round(moisture)));
+  const theme = getMoistureTheme(status);
+
   return (
     <View style={styles.card}>
-      <Text style={styles.label}>SOIL MOISTURE</Text>
+      <View style={styles.topRow}>
+        <Text style={styles.label}>SOIL MOISTURE (GPIO34)</Text>
+        <View style={[styles.statusBadge, { backgroundColor: theme.badgeBg }]}>
+          <Text style={[styles.statusBadgeText, { color: theme.color }]}>
+            {status}
+          </Text>
+        </View>
+      </View>
 
       <View style={styles.content}>
         <View>
-          <Text style={styles.value}>{moisture}%</Text>
+          <Text style={[styles.value, { color: theme.color }]}>
+            {clamped}%
+          </Text>
           <Text style={styles.description}>
-            Current moisture level
+            Target window: {dryLimit}% – {wetLimit}%
           </Text>
         </View>
 
-        <View style={styles.circle}>
-          <Text style={styles.circleValue}>
-            {moisture}%
+        <View style={[styles.circle, { borderColor: theme.ringColor }]}>
+          <Text style={[styles.circleValue, { color: theme.color }]}>
+            {clamped}%
           </Text>
         </View>
       </View>
@@ -34,14 +52,23 @@ export default function MoistureCard({
         <View
           style={[
             styles.progress,
-            { width: `${Math.max(0, Math.min(100, moisture))}%` }
+            {
+              width: `${clamped}%`,
+              backgroundColor: theme.color,
+            },
           ]}
         />
       </View>
 
       <View style={styles.statusRow}>
         <Text style={styles.statusLabel}>Soil condition</Text>
-        <Text style={styles.status}>{status}</Text>
+        <Text style={[styles.status, { color: theme.color }]}>
+          {status === "Dry"
+            ? "Dry — needs irrigation"
+            : status === "Wet"
+              ? "Wet — pump can stay OFF"
+              : "Optimal moisture"}
+        </Text>
       </View>
     </View>
   );
@@ -53,7 +80,16 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 22,
     marginBottom: 16,
+    shadowColor: "#163A29",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
     elevation: 3,
+  },
+  topRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   label: {
     color: "#75857A",
@@ -61,32 +97,39 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     letterSpacing: 1,
   },
+  statusBadge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  statusBadgeText: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
   content: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginVertical: 20,
+    marginVertical: 18,
   },
   value: {
-    fontSize: 46,
+    fontSize: 44,
     fontWeight: "bold",
-    color: "#166534",
   },
   description: {
     color: "#87938B",
     fontSize: 12,
+    marginTop: 4,
   },
   circle: {
     width: 76,
     height: 76,
-    borderRadius: 50,
+    borderRadius: 38,
     borderWidth: 7,
-    borderColor: "#86C99C",
     justifyContent: "center",
     alignItems: "center",
   },
   circleValue: {
-    color: "#166534",
     fontWeight: "bold",
     fontSize: 16,
   },
@@ -98,20 +141,19 @@ const styles = StyleSheet.create({
   },
   progress: {
     height: 9,
-    backgroundColor: "#22A35A",
     borderRadius: 10,
   },
   statusRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 15,
+    alignItems: "center",
+    marginTop: 14,
   },
   statusLabel: {
     color: "#75857A",
     fontSize: 13,
   },
   status: {
-    color: "#15803D",
     fontSize: 13,
     fontWeight: "bold",
   },
